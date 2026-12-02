@@ -1,78 +1,58 @@
-const XLSX = require("xlsx");
-const fs = require("fs");
-const path = require("path");
+(function (root, factory) {
+  const api = factory();
 
-// ★ Excel格納フォルダ
-const DIR = "/home/shirahaze/Documents/levtech_auto/excelFile";
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
 
-// .xlsxファイルを探す
-const files = fs.readdirSync(DIR).filter(f => f.endsWith(".xlsx"));
+  root.parseExcelSchedule = api.parseExcelSchedule;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  function pad2(value) {
+    return String(value).padStart(2, "0");
+  }
 
-if (files.length === 0) {
-  console.error("❌ Excelファイルが見つかりません");
-  process.exit(1);
-}
+  function isNumber(value) {
+    return typeof value === "number" && !Number.isNaN(value);
+  }
 
-if (files.length > 1) {
-  console.warn("⚠️ 複数のExcelがあります。先頭を使用:", files[0]);
-}
+  function normalizeDateKey(value) {
+    const match = String(value || "").match(/\d{1,2}\/\d{1,2}/);
+    if (!match) return null;
 
-const FILE_PATH = path.join(DIR, files[0]);
+    const [month, day] = match[0].split("/");
+    return `${pad2(month)}/${pad2(day)}`;
+  }
 
-console.log("📄 使用ファイル:", FILE_PATH);
+  function parseExcelSchedule(rows) {
+    const result = {};
 
-// ===== ここから元の処理 =====
-const wb = XLSX.readFile(FILE_PATH);
-const sheet = wb.Sheets[wb.SheetNames[0]];
+    rows.forEach((row) => {
+      if (!row || row.length < 7) return;
 
-const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+      const day = row[1];
+      const startHour = row[3];
+      const startMinute = row[4];
+      const endHour = row[5];
+      const endMinute = row[6];
+      const restHour = row[9];
+      const restMinute = row[10];
 
-function pad(n) {
-  return String(n).padStart(2, "0");
-}
+      if (!isNumber(day) || !isNumber(startHour) || !isNumber(endHour)) return;
 
-function isNumber(v) {
-  return typeof v === "number" && !isNaN(v);
-}
+      const date = new Date((day - 25569) * 86400 * 1000);
+      const month = pad2(date.getMonth() + 1);
+      const dayOfMonth = pad2(date.getDate());
+      const key = `${month}/${dayOfMonth}`;
 
-function toTime(h, m) {
-  if (!isNumber(h) || !isNumber(m)) return null;
-  return `${pad(h)}:${pad(m)}`;
-}
+      result[key] = {
+        start: isNumber(startHour) && isNumber(startMinute) ? `${pad2(startHour)}:${pad2(startMinute)}` : null,
+        end: isNumber(endHour) && isNumber(endMinute) ? `${pad2(endHour)}:${pad2(endMinute)}` : null,
+        break: isNumber(restHour) && isNumber(restMinute) ? `${pad2(restHour)}:${pad2(restMinute)}` : "0:00",
+      };
+    });
 
-function toBreak(h, m) {
-  if (!isNumber(h) || !isNumber(m)) return "0:00";
-  return `${pad(h)}:${pad(m)}`;
-}
+    return result;
+  }
 
-const result = {};
-
-rows.forEach(row => {
-  if (!row || row.length < 7) return;
-
-  const day = row[1];
-  const startH = row[3];
-  const startM = row[4];
-  const endH = row[5];
-  const endM = row[6];
-  const restH = row[9];
-  const restM = row[10];
-
-  if (!isNumber(day) || !isNumber(startH) || !isNumber(endH)) return;
-
-  const date = new Date((day - 25569) * 86400 * 1000);
-  const mm = pad(date.getMonth() + 1);
-  const dd = pad(date.getDate());
-
-  const key = `${mm}/${dd}`;
-
-  result[key] = {
-    start: toTime(startH, startM),
-    end: toTime(endH, endM),
-    break: toBreak(restH, restM)
-  };
+  return { parseExcelSchedule, normalizeDateKey };
 });
-
-fs.writeFileSync("output.js", "const data = " + JSON.stringify(result, null, 2));
-
-console.log("✅ 完了 件数:", Object.keys(result).length);

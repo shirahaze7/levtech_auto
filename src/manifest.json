@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Levtech Auto Work Log",
+  "version": "1.0.0",
+  "description": "レバテックの作業報告入力をExcelから自動入力します。",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://*.levtech.jp/*",
+    "https://*.levtech-mynavi.jp/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "Levtech Auto Work Log",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.levtech.jp/*",
+        "https://*.levtech-mynavi.jp/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

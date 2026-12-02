@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Levtech Auto</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script src="./node_modules/xlsx/dist/xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Levtech Auto</h1>
+
+      <label class="file-label" for="excel-file">Excelファイルを選択</label>
+      <input id="excel-file" type="file" accept=".xlsx,.xls,.csv" />
+
+      <div class="actions">
+        <button id="apply-button" type="button">このページに適用</button>
+        <button id="clear-button" class="secondary" type="button">保存を削除</button>
+      </div>
+
+      <p id="status" class="status">未選択</p>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

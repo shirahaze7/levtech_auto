@@ -1,29 +1,46 @@
-const $ = window.jQuery;
+(function () {
+  function triggerEvents(target) {
+    if (!target) return;
 
-$('table tbody tr').each(function() {
-  const row = $(this);
+    ["input", "change", "blur", "focusout"].forEach((eventName) => {
+      target.dispatchEvent(new Event(eventName, { bubbles: true }));
+    });
+  }
 
-  // 日付取得
-  const dateText = row.find('td').first().text().trim();
-  const match = dateText.match(/\d{2}\/\d{2}/);
-  if (!match) return;
+  function applyScheduleToPage(data) {
+    const rows = document.querySelectorAll("table tbody tr");
 
-  const key = match[0];
-  const d = data[key];
-  if (!d) return;
+    rows.forEach((row) => {
+      const text = Array.from(row.querySelectorAll("td")).map((cell) => cell.textContent.trim()).join(" ");
+      const match = text.match(/\d{1,2}\/\d{1,2}/);
+      if (!match) return;
 
-  // 各入力欄
-  const start = row.find('input[name$="[start_time]"]');
-  const end = row.find('input[name$="[end_time]"]');
-  const relax = row.find('input[name$="[relax_time]"]');
-  //onst content = row.find('input[name$="[work_content]"]');
+      const key = match[0].padStart(5, "0").replace(/^0+/, "");
+      const entry = data[key];
+      if (!entry) return;
 
-  // 値セット
-  start.val(d.start);
-  end.val(d.end);
-  relax.val(d.break);
-  //content.val(d.content);
+      const startInput = row.querySelector('input[name$="[start_time]"]');
+      const endInput = row.querySelector('input[name$="[end_time]"]');
+      const relaxInput = row.querySelector('input[name$="[relax_time]"]') || row.querySelector('input[name$="[break_time]"]');
 
-  // ★これがレバテックのトリガー
-  relax.trigger('focusout');
-});
+      if (startInput && entry.start) {
+        startInput.value = entry.start;
+        triggerEvents(startInput);
+      }
+
+      if (endInput && entry.end) {
+        endInput.value = entry.end;
+        triggerEvents(endInput);
+      }
+
+      if (relaxInput && entry.break) {
+        relaxInput.value = entry.break;
+        triggerEvents(relaxInput);
+      }
+    });
+  }
+
+  if (typeof window !== "undefined") {
+    window.applyLevtechSchedule = applyScheduleToPage;
+  }
+})();

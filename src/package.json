@@ -1,12 +1,18 @@
 {
-  "name": "levtech_auto",
+  "name": "levtech_auto_extension",
   "version": "1.0.0",
-  "description": "",
-  "main": "convert.js",
+  "private": true,
+  "description": "Chrome extension for auto-filling LEVTECH work logs from Excel.",
+  "main": "popup.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --check popup.js && node --check content.js && node --check convert.js"
   },
-  "keywords": [],
+  "keywords": [
+    "chrome-extension",
+    "levtech",
+    "excel",
+    "automation"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
